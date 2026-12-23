@@ -795,7 +795,9 @@ func (c *Client) readResponseTagged(tag, typ string) (startTLS *startTLSCommand,
 			}
 		default: // [SP 1*<any TEXT-CHAR except "]">]
 			if c.dec.SP() {
-				c.dec.DiscardUntilByte(']')
+				c.dec.DiscardUntilFunc(func(ch byte) bool {
+					return ch == ']' || ch == '\r' || ch == '\n'
+				})
 			}
 		}
 		if !c.dec.ExpectSpecial(']') {
@@ -939,7 +941,9 @@ func (c *Client) readResponseData(typ string) error {
 				}
 			default: // [SP 1*<any TEXT-CHAR except "]">]
 				if c.dec.SP() {
-					c.dec.DiscardUntilByte(']')
+					c.dec.DiscardUntilFunc(func(ch byte) bool {
+						return ch == ']' || ch == '\r' || ch == '\n'
+					})
 				}
 			}
 			if !c.dec.ExpectSpecial(']') {
